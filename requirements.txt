@@ -1,0 +1,6 @@
+# Task Scheduler Optimization System
+# The CLI backend is built entirely using standard Python library modules.
+# No external dependencies are required to run the main.py execution pipeline.
+#
+# Standard modules utilized:
+# - sys, os, json, csv, argparse, bisect, datetime, time, logging, subprocess

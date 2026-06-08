@@ -1,0 +1,65 @@
+[
+  {
+    "id": "T1",
+    "name": "Database Backup",
+    "priority": 8,
+    "deadline": 5,
+    "duration": 2,
+    "profit": 250,
+    "start_time": 0
+  },
+  {
+    "id": "T2",
+    "name": "UI Feature Build",
+    "priority": 5,
+    "deadline": 8,
+    "duration": 3,
+    "profit": 180,
+    "start_time": 2
+  },
+  {
+    "id": "T3",
+    "name": "Hotfix Deployment",
+    "priority": 10,
+    "deadline": 3,
+    "duration": 1,
+    "profit": 500,
+    "start_time": 1
+  },
+  {
+    "id": "T4",
+    "name": "API Documentation",
+    "priority": 3,
+    "deadline": 10,
+    "duration": 2,
+    "profit": 90,
+    "start_time": 4
+  },
+  {
+    "id": "T5",
+    "name": "Compliance Audit",
+    "priority": 7,
+    "deadline": 6,
+    "duration": 2,
+    "profit": 300,
+    "start_time": 3
+  },
+  {
+    "id": "T6",
+    "name": "Marketing Campaign",
+    "priority": 4,
+    "deadline": 4,
+    "duration": 2,
+    "profit": 150,
+    "start_time": 0
+  },
+  {
+    "id": "T7",
+    "name": "Analytics Pipeline",
+    "priority": 6,
+    "deadline": 7,
+    "duration": 3,
+    "profit": 210,
+    "start_time": 5
+  }
+]

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Scheduler Optimization System - Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Remix Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- Chart.js CDN for comparison graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background glowing ambient spots -->
+    <div class="glow-bg">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="ri-cpu-line brand-icon"></i>
+                <div class="brand-text">
+                    <h1>Scheduler</h1>
+                    <span>OPTIMIZATION ENGINE</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="btn-nav-dashboard"><i class="ri-dashboard-3-line"></i> Dashboard</a>
+                <a href="#section-simulation" class="nav-item" id="btn-nav-simulator"><i class="ri-play-circle-line"></i> Interactive Simulation</a>
+                <a href="#section-comparison" class="nav-item" id="btn-nav-comparison"><i class="ri-bar-chart-2-line"></i> Algorithm Analysis</a>
+                <a href="#section-help" class="nav-item" id="btn-nav-help"><i class="ri-question-line"></i> Student Guide & DSA</a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="github-badge">
+                    <i class="ri-github-fill"></i>
+                    <span>DSA Course Project</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h2>Task Scheduler Optimization System</h2>
+                    <p>Interactive algorithm simulator & performance benchmarking cockpit</p>
+                </div>
+                <div class="header-right">
+                    <div class="preset-dropdown">
+                        <button class="btn btn-secondary" id="btn-load-presets"><i class="ri-refresh-line"></i> Load Presets <i class="ri-arrow-down-s-line"></i></button>
+                        <div class="dropdown-content" id="presets-list">
+                            <a href="#" data-preset="standard"><i class="ri-list-check-2"></i> Standard Workload</a>
+                            <a href="#" data-preset="bottleneck"><i class="ri-timer-flash-line"></i> Deadline Bottleneck</a>
+                            <a href="#" data-preset="highprofit"><i class="ri-money-dollar-circle-line"></i> High-Profit Conflicts</a>
+                            <a href="#" data-preset="intervals"><i class="ri-calendar-event-line"></i> Interval Schedule Preset</a>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-export-csv"><i class="ri-download-line"></i> Export Schedule</button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div class="dashboard-grid">
+                <!-- Left Panel: Task Input and List -->
+                <section class="card task-input-card">
+                    <div class="card-header">
+                        <h3><i class="ri-add-box-line"></i> Task Taskmaster</h3>
+                        <span class="badge" id="task-count">0 Tasks</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Add Task Form -->
+                        <form id="add-task-form" class="task-form">
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label for="task-id">Task ID</label>
+                                    <input type="text" id="task-id" placeholder="T8" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="task-name">Task Name</label>
+                                    <input type="text" id="task-name" placeholder="API Update" required>
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label for="task-priority">Priority (1-10)</label>
+                                    <input type="number" id="task-priority" min="1" max="10" value="5" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="task-deadline">Deadline Slot</label>
+                                    <input type="number" id="task-deadline" min="1" value="8" required>
+                                </div>
+                            </div>
+                            <div class="input-row">
+                                <div class="input-group">
+                                    <label for="task-duration">Duration</label>
+                                    <input type="number" id="task-duration" min="1" value="2" required>
+                                </div>
+                                <div class="input-group">
+                                    <label for="task-profit">Profit/Importance</label>
+                                    <input type="number" id="task-profit" min="0" value="150" required>
+                                </div>
+                            </div>
+                            <div class="input-row interval-fields">
+                                <div class="input-group">
+                                    <label for="task-start">Start Time (Fixed-Interval)</label>
+                                    <input type="number" id="task-start" min="0" value="0">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-accent btn-full"><i class="ri-add-line"></i> Add Task to Queue</button>
+                        </form>
+
+                        <div class="separator"></div>
+
+                        <!-- Task List Table -->
+                        <div class="table-container">
+                            <table class="tasks-table" id="tasks-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Priority</th>
+                                        <th>Deadline</th>
+                                        <th>Duration</th>
+                                        <th>Profit</th>
+                                        <th>Start Time</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="task-list-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Panel: Scheduling Workspace -->
+                <div class="right-column-grid">
+                    <!-- Algorithm Selector and Visualizer -->
+                    <section class="card visualizer-card">
+                        <div class="card-header algorithm-nav">
+                            <div class="algo-tabs">
+                                <button class="tab-btn active" data-algo="sjf">SJF (Greedy)</button>
+                                <button class="tab-btn" data-algo="priority">Heap Priority (PQ)</button>
+                                <button class="tab-btn" data-algo="greedy">Greedy Deadlines</button>
+                                <button class="tab-btn" data-algo="dp">Weighted Interval (DP)</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Info Bar about current algorithm -->
+                            <div class="algo-info-alert" id="algo-description">
+                                <div class="info-content">
+                                    <h4 id="algo-name">Shortest Job First (SJF)</h4>
+                                    <p id="algo-details">Minimizes average waiting time by executing tasks with the shortest durations first. Optimal for processing-bound queues.</p>
+                                </div>
+                                <div class="info-metrics">
+                                    <span class="info-complexity" id="algo-complexity">Complexity: <strong>O(N log N)</strong></span>
+                                    <span class="info-ds" id="algo-datastructure">Data Structure: <strong>Sorted Array</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Gantt Chart Timeline Container -->
+                            <div class="gantt-container">
+                                <div class="gantt-scroll">
+                                    <svg id="gantt-svg" width="100%" height="280">
+                                        <!-- Rendered dynamically -->
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- KPI Statistics Grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card glass">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Total Profit Earned</span>
+                                <i class="ri-money-dollar-circle-line kpi-icon text-success"></i>
+                            </div>
+                            <span class="kpi-value text-success" id="kpi-profit">$0</span>
+                            <span class="kpi-subtext">On-time scheduled value</span>
+                        </div>
+
+                        <div class="kpi-card glass">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Success Rate</span>
+                                <i class="ri-checkbox-circle-line kpi-icon text-accent"></i>
+                            </div>
+                            <span class="kpi-value text-accent" id="kpi-success-rate">0%</span>
+                            <span class="kpi-subtext" id="kpi-completed-ratio">0 / 0 Tasks on-time</span>
+                        </div>
+
+                        <div class="kpi-card glass">
+                            <div class="kpi-header">
+                                <span class="kpi-title">Avg Waiting Time</span>
+                                <i class="ri-hourglass-2-fill kpi-icon text-warning"></i>
+                            </div>
+                            <span class="kpi-value text-warning" id="kpi-wait-time">0 slots</span>
+                            <span class="kpi-subtext">Average latency before run</span>
+                        </div>
+
+                        <div class="kpi-card glass">
+                            <div class="kpi-header">
+                                <span class="kpi-title">CPU Utilization</span>
+                                <i class="ri-dashboard-line kpi-icon text-info"></i>
+                            </div>
+                            <span class="kpi-value text-info" id="kpi-cpu">0%</span>
+                            <span class="kpi-subtext">Engine runtime efficiency</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulator section -->
+            <section class="card simulation-card" id="section-simulation">
+                <div class="card-header">
+                    <h3><i class="ri-play-circle-line"></i> Step-by-Step Scheduling Simulation</h3>
+                    <div class="sim-controls">
+                        <button class="btn btn-secondary btn-icon" id="sim-reset" title="Reset Timeline"><i class="ri-restart-line"></i></button>
+                        <button class="btn btn-secondary btn-icon" id="sim-prev" title="Step Backward"><i class="ri-skip-back-line"></i></button>
+                        <button class="btn btn-accent btn-icon" id="sim-play" title="Play Simulation"><i class="ri-play-fill"></i></button>
+                        <button class="btn btn-secondary btn-icon" id="sim-next" title="Step Forward"><i class="ri-skip-forward-line"></i></button>
+                        <div class="speed-slider-group">
+                            <label for="sim-speed">Speed</label>
+                            <input type="range" id="sim-speed" min="500" max="2500" step="500" value="1500" dir="rtl">
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body simulation-body">
+                    <div class="sim-timeline-wrapper">
+                        <div class="sim-playhead-container">
+                            <div class="sim-ticks" id="sim-ticks">
+                                <!-- Tick divisions -->
+                            </div>
+                            <div class="sim-playhead" id="sim-playhead">
+                                <div class="playhead-label">Time: <span id="sim-current-time">0</span></div>
+                            </div>
+                        </div>
+                        <div class="sim-channels" id="sim-channels">
+                            <!-- Tasks and occupancy status -->
+                        </div>
+                    </div>
+                    <div class="sim-log-panel">
+                        <h4><i class="ri-terminal-box-line"></i> Engine Simulation Logs</h4>
+                        <div class="log-output" id="log-output">
+                            <div class="log-entry system"><span class="log-time">[System]</span> Engine initialized. Choose templates and click 'Play' to watch scheduler execute tasks.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Benchmarking Comparison section -->
+            <section class="card comparison-card" id="section-comparison">
+                <div class="card-header">
+                    <h3><i class="ri-bar-chart-2-line"></i> Algorithms Performance Benchmark</h3>
+                </div>
+                <div class="card-body comparison-body">
+                    <div class="chart-wrapper">
+                        <canvas id="comparison-chart"></canvas>
+                    </div>
+                    <div class="benchmarking-table-wrapper">
+                        <table class="benchmarking-table">
+                            <thead>
+                                <tr>
+                                    <th>Algorithm</th>
+                                    <th>Total Profit</th>
+                                    <th>Completed On-Time</th>
+                                    <th>Missed Deadlines</th>
+                                    <th>Avg Wait Time</th>
+                                    <th>CPU Utilization</th>
+                                    <th>Optimal Under...</th>
+                                </tr>
+                            </thead>
+                            <tbody id="benchmark-table-body">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Helping details / student presentation section -->
+            <section class="card help-card" id="section-help">
+                <div class="card-header">
+                    <h3><i class="ri-question-line"></i> DSA Concept Sheet & Interview Preparation Guide</h3>
+                </div>
+                <div class="card-body help-body">
+                    <div class="help-grid">
+                        <div class="help-section">
+                            <h4>DSA Structures in This Project</h4>
+                            <ul>
+                                <li><strong>Binary Max-Heap</strong>: Used to implement the Priority Queue. It maintains tasks in a tree structure where the root has the highest priority. Insert and extract-max operations run in $O(\log N)$ time.</li>
+                                <li><strong>Greedy Arrays</strong>: Used in SJF (sorted execution times) and Job Sequencing with Deadlines (time slot vectors), demonstrating sorting efficiency and slot-allocation tracking.</li>
+                                <li><strong>Dynamic Programming (DP)</strong>: The Weighted Interval Scheduler uses an $O(N \log N)$ approach. It sorts intervals by end times, uses Binary Search to find non-overlapping intervals, and stores sub-problem solutions in a DP array to avoid overlapping subproblem re-calculation.</li>
+                            </ul>
+                        </div>
+                        <div class="help-section">
+                            <h4>Operating System Analogies</h4>
+                            <p>Operating systems rely on CPU schedulers to multiplex multiple processes on a single processor core. The algorithms showcased correspond directly to OS scheduling concepts:</p>
+                            <ul>
+                                <li><strong>SJF</strong> maps to CPU burst scheduling, reducing system latency.</li>
+                                <li><strong>Priority Heap</strong> maps to Real-Time Scheduling and UNIX niceness levels.</li>
+                                <li><strong>Deadlines / Profits</strong> maps to Cloud cluster billing optimization, maximizing server billing revenue.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JS app logic -->
+    <script src="app.js"></script>
+</body>
+</html>
